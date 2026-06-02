@@ -1,615 +1,875 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio — Felix Beru Tsinzole | Data Analyst</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="portfolio.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Felix Beru — Data Analyst</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060910;
+      --surface: #0d1117;
+      --card: #111820;
+      --border: #1e2d3d;
+      --accent: #00e5ff;
+      --accent2: #ff6b35;
+      --accent3: #7fff6b;
+      --text: #e8f0f8;
+      --muted: #5a7a96;
+      --heading: #Syne, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    #cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, background 0.2s;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(0,229,255,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: all 0.18s ease;
+    }
+    a:hover ~ #cursor, button:hover ~ #cursor { background: var(--accent2); }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.5;
+    }
+
+    /* Grid lines background */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== LAYOUT ===== */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 2; }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.2rem 0;
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      background: rgba(6,9,16,0.8);
+    }
+    nav .container {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.25s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* ===== HERO ===== */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 8rem 0 4rem;
+      position: relative;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1.5rem;
+    }
+    .hero-tag::before {
+      content: '';
+      display: inline-block;
+      width: 24px; height: 1px;
+      background: var(--accent);
+    }
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+    }
+    h1 .highlight {
+      color: transparent;
+      -webkit-text-stroke: 1px var(--accent);
+    }
+    h1 .accent-word { color: var(--accent); }
+    .hero-desc {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 500px;
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
+    }
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.75rem 1.75rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+      text-decoration: none; border: none; cursor: none;
+      transition: all 0.25s;
+    }
+    .btn-primary {
+      background: var(--accent); color: #000;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    }
+    .btn-primary:hover { background: #fff; transform: translate(-2px,-2px); box-shadow: 4px 4px 0 var(--accent); }
+    .btn-outline {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Hero floating stats */
+    .hero-stats {
+      position: absolute; right: 0; top: 50%;
+      transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 1.5rem;
+    }
+    .stat-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--accent);
+      padding: 1rem 1.5rem;
+      min-width: 160px;
+      animation: float 4s ease-in-out infinite;
+    }
+    .stat-item:nth-child(2) { animation-delay: 1.3s; border-left-color: var(--accent2); }
+    .stat-item:nth-child(3) { animation-delay: 2.6s; border-left-color: var(--accent3); }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem; font-weight: 800;
+      color: var(--text); line-height: 1;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+    /* ===== SECTION SHARED ===== */
+    section { padding: 6rem 0; position: relative; z-index: 2; }
+    .section-header { margin-bottom: 3.5rem; }
+    .section-num {
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--accent); display: block; margin-bottom: 0.5rem;
+    }
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; color: var(--text);
+      letter-spacing: -0.02em; line-height: 1.1;
+    }
+
+    /* ===== ABOUT ===== */
+    #about .container { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .about-visual {
+      position: relative;
+    }
+    .about-img-frame {
+      width: 100%; aspect-ratio: 4/5;
+      background: var(--card);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .about-img-frame::before {
+      content: 'FB';
+      font-family: 'Syne', sans-serif;
+      font-size: 8rem; font-weight: 800;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--border);
+    }
+    .about-img-frame::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 60%, rgba(0,229,255,0.08));
+    }
+    .about-corner {
+      position: absolute;
+      width: 40px; height: 40px;
+      border-color: var(--accent);
+      border-style: solid;
+    }
+    .about-corner.tl { top: -8px; left: -8px; border-width: 2px 0 0 2px; }
+    .about-corner.br { bottom: -8px; right: -8px; border-width: 0 2px 2px 0; }
+    .about-badge {
+      position: absolute; bottom: -1rem; right: -1rem;
+      background: var(--accent2); color: #000;
+      padding: 0.75rem 1.25rem;
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+    }
+    .about-text p { color: var(--muted); margin-bottom: 1.2rem; font-size: 14px; line-height: 1.9; }
+    .about-text p strong { color: var(--text); font-weight: 400; }
+
+    /* tools list */
+    .tool-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+    .chip {
+      padding: 0.3rem 0.75rem;
+      border: 1px solid var(--border);
+      font-size: 11px; letter-spacing: 0.08em;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.04); }
+
+    /* ===== PROJECTS ===== */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5px; background: var(--border); }
+    .project-card {
+      background: var(--card);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+    .project-card:hover { background: #141e2a; }
+    .project-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .project-card:hover::before { opacity: 1; }
+    .project-num {
+      font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1rem; display: block;
+    }
+    .project-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem; font-weight: 700;
+      color: var(--text); margin-bottom: 0.75rem; line-height: 1.3;
+    }
+    .project-card p { color: var(--muted); font-size: 13px; line-height: 1.8; margin-bottom: 1.5rem; }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.5rem; }
+    .tag {
+      padding: 0.2rem 0.6rem;
+      background: rgba(0,229,255,0.06);
+      border: 1px solid rgba(0,229,255,0.15);
+      color: var(--accent);
+      font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .project-link {
+      color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      transition: color 0.2s;
+    }
+    .project-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      align-items: center;
+    }
+    .project-link::after { content: '→'; transition: transform 0.2s; }
+    .project-link:hover { color: var(--accent); }
+    .project-link:hover::after { transform: translateX(4px); }
+
+    /* ===== SKILLS ===== */
+    #skills { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .skills-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 5rem; align-items: start; }
+    .skills-categories { display: flex; flex-direction: column; gap: 2rem; }
+    .skill-group h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem; font-weight: 700;
+      color: var(--text); margin-bottom: 1rem;
+      letter-spacing: 0.05em;
+    }
+    .skill-bars { display: flex; flex-direction: column; gap: 0.75rem; }
+    .skill-bar-item { }
+    .skill-bar-label {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--muted); margin-bottom: 0.35rem;
+    }
+    .skill-bar-track {
+      height: 3px; background: var(--border);
+      position: relative; overflow: hidden;
+    }
+    .skill-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+    .skill-bar-fill.animate { width: var(--w); }
+
+    /* soft skills */
+    .soft-skills { display: flex; flex-direction: column; gap: 1rem; }
+    .soft-item {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem 1.25rem;
+      background: var(--card); border: 1px solid var(--border);
+      transition: border-color 0.2s;
+    }
+    .soft-item:hover { border-color: var(--accent3); }
+    .soft-icon { font-size: 1.25rem; }
+    .soft-item h5 {
+      font-family: 'Syne', sans-serif; font-size: 0.875rem;
+      color: var(--text); margin-bottom: 0.2rem;
+    }
+    .soft-item p { font-size: 12px; color: var(--muted); }
+
+    /* ===== CONTACT ===== */
+    #contact {
+      background: var(--bg);
+    }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; }
+    .contact-left h2 { margin-bottom: 1rem; }
+    .contact-left p { color: var(--muted); max-width: 380px; margin-bottom: 2rem; }
+    .contact-channels { display: flex; flex-direction: column; gap: 0.75rem; }
+    .contact-channel {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0.875rem 1rem;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .contact-channel:hover { border-color: var(--accent); background: rgba(0,229,255,0.03); }
+    .ch-icon { color: var(--accent); font-size: 1rem; width: 20px; text-align: center; }
+    .ch-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    .ch-value { font-size: 13px; color: var(--text); }
+    .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .form-group input, .form-group textarea {
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 0.75rem 1rem;
+      font-family: 'DM Mono', monospace; font-size: 13px;
+      transition: border-color 0.2s; outline: none; resize: none;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
+    .form-group textarea { min-height: 120px; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      position: relative; z-index: 2;
+    }
+    footer .container { display: flex; justify-content: space-between; align-items: center; }
+    .footer-copy { font-size: 12px; color: var(--muted); }
+    .footer-copy span { color: var(--accent); }
+    .footer-socials { display: flex; gap: 1.5rem; }
+    .footer-socials a { color: var(--muted); font-size: 12px; text-decoration: none; transition: color 0.2s; }
+    .footer-socials a:hover { color: var(--accent); }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* ===== ANIMATIONS ===== */
+    .fade-in {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 860px) {
+      #about .container, .skills-layout, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .hero-stats { display: none; }
+      h1 { font-size: clamp(2.5rem, 12vw, 4rem); }
+    }
+    @media (max-width: 560px) {
+      .nav-links { display: none; }
+    }
+
+    /* ===== GLITCH ANIM ON NAME ===== */
+    .glitch {
+      position: relative;
+      display: inline-block;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute; top: 0; left: 0;
+      font-family: 'Syne', sans-serif;
+      font-size: inherit; font-weight: inherit;
+      line-height: inherit; letter-spacing: inherit;
+      width: 100%; height: 100%;
+    }
+    .glitch::before {
+      color: var(--accent2);
+      clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+      transform: translateX(-2px);
+      animation: glitch1 4s infinite steps(1);
+    }
+    .glitch::after {
+      color: var(--accent);
+      clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+      transform: translateX(2px);
+      animation: glitch2 4s infinite steps(1);
+    }
+    @keyframes glitch1 {
+      0%, 90%, 100% { opacity: 0; }
+      92% { opacity: 1; transform: translateX(-3px); }
+      94% { opacity: 1; transform: translateX(2px); }
+      96% { opacity: 0; }
+    }
+    @keyframes glitch2 {
+      0%, 91%, 100% { opacity: 0; }
+      93% { opacity: 1; transform: translateX(3px); }
+      95% { opacity: 1; transform: translateX(-2px); }
+      97% { opacity: 0; }
+    }
+
+    /* Terminal blinking cursor */
+    .blink { animation: blink 1s step-end infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  </style>
 </head>
 <body>
 
-    <!-- ── NAVBAR ── -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-brand">
-                <a href="index.html">
-                    <span class="brand-icon">📊</span>
-                    <span class="brand-name">BeruAnalytics</span>
-                </a>
-            </div>
-            <ul class="nav-links">
-                <li><a href="index.html#home">Home</a></li>
-                <li><a href="index.html#features">Features</a></li>
-                <li><a href="index.html#pricing">Pricing</a></li>
-                <li><a href="portfolio.html" class="active">Portfolio</a></li>
-                <li><a href="index.html#about">About</a></li>
-                <li><a href="contact.html">Contact</a></li>
-            </ul>
-            <div class="nav-cta">
-                <a href="https://beruanalytics-cvsdhsrrgd3hxsfc2najgq.streamlit.app/"
-                   class="btn btn-outline" target="_blank">Login</a>
-                <a href="https://beruanalytics-cvsdhsrrgd3hxsfc2najgq.streamlit.app/"
-                   class="btn btn-primary" target="_blank">Try Free</a>
-            </div>
-            <button class="nav-toggle" id="navToggle">☰</button>
-        </div>
-    </nav>
+  <!-- Custom cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
 
-    <!-- ── PORTFOLIO HERO ── -->
-    <section class="portfolio-hero">
-        <div class="container">
-            <div class="portfolio-hero-content">
-                <span class="section-tag">Portfolio</span>
-                <h1>Felix Beru Tsinzole</h1>
-                <p class="portfolio-tagline">
-                    Data Analyst | Public Health | Financial Analytics |
-                    AI-Powered Tools | Nairobi, Kenya 🇰🇪
-                </p>
-                <p class="portfolio-bio">
-                    I turn raw data into decisions. With expertise in Python,
-                    Power BI, SQL and AI-powered analytics, I build tools and
-                    dashboards that help organizations understand their data
-                    from Kenya's maternal health indicators to inflation trends
-                    and beyond.
-                </p>
-                <div class="portfolio-links">
-                    <a href="https://github.com/FelixBeruTheAnalyst"
-                       target="_blank" class="btn btn-primary">
-                        💻 GitHub Profile
-                    </a>
-                    <a href="http://www.linkedin.com/in/felix-beru-04b905280"
-                       target="_blank" class="btn btn-outline">
-                        💼 LinkedIn
-                    </a>
-                    <a href="mailto:berufelix42@gmail.com"
-                       class="btn btn-ghost">
-                        📧 Contact Me
-                    </a>
-                </div>
-            </div>
-            <div class="portfolio-stats-row">
-                <div class="p-stat">
-                    <span class="p-stat-number">6+</span>
-                    <span class="p-stat-label">Projects</span>
-                </div>
-                <div class="p-stat-divider"></div>
-                <div class="p-stat">
-                    <span class="p-stat-number">2</span>
-                    <span class="p-stat-label">Live Dashboards</span>
-                </div>
-                <div class="p-stat-divider"></div>
-                <div class="p-stat">
-                    <span class="p-stat-number">47</span>
-                    <span class="p-stat-label">Counties Analyzed</span>
-                </div>
-                <div class="p-stat-divider"></div>
-                <div class="p-stat">
-                    <span class="p-stat-number">3+</span>
-                    <span class="p-stat-label">Years Experience</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── SKILLS ── -->
-    <section class="skills-section">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">Skills</span>
-                <h2>What I Work With</h2>
-                <p>Tools and technologies across my projects</p>
-            </div>
-            <div class="skills-grid">
-                <div class="skill-category">
-                    <h3>🐍 Programming</h3>
-                    <div class="skill-tags">
-                        <span class="skill-tag">Python</span>
-                        <span class="skill-tag">Pandas</span>
-                        <span class="skill-tag">Matplotlib</span>
-                        <span class="skill-tag">Plotly</span>
-                        <span class="skill-tag">NumPy</span>
-                        <span class="skill-tag">SQL</span>
-                    </div>
-                </div>
-                <div class="skill-category">
-                    <h3>📊 BI & Visualization</h3>
-                    <div class="skill-tags">
-                        <span class="skill-tag">Power BI</span>
-                        <span class="skill-tag">Streamlit</span>
-                        <span class="skill-tag">Looker Studio</span>
-                        <span class="skill-tag">Excel Advanced</span>
-                        <span class="skill-tag">Power Query</span>
-                        <span class="skill-tag">DAX</span>
-                    </div>
-                </div>
-                <div class="skill-category">
-                    <h3>🤖 AI & Analytics</h3>
-                    <div class="skill-tags">
-                        <span class="skill-tag">Claude API</span>
-                        <span class="skill-tag">Groq LLaMA</span>
-                        <span class="skill-tag">Composite Indexing</span>
-                        <span class="skill-tag">Statistical Analysis</span>
-                        <span class="skill-tag">M&E Reporting</span>
-                        <span class="skill-tag">Data Quality</span>
-                    </div>
-                </div>
-                <div class="skill-category">
-                    <h3>🌐 Web & Tools</h3>
-                    <div class="skill-tags">
-                        <span class="skill-tag">HTML/CSS</span>
-                        <span class="skill-tag">JavaScript</span>
-                        <span class="skill-tag">GitHub</span>
-                        <span class="skill-tag">Google Colab</span>
-                        <span class="skill-tag">KHIS2</span>
-                        <span class="skill-tag">KoboToolbox</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── PROJECTS ── -->
-<section class="projects-section">
+  <!-- NAV -->
+  <nav>
     <div class="container">
-        <div class="section-header">
-            <span class="section-tag">Projects</span>
-            <h2>Featured Work</h2>
-            <p>Real projects built with real data</p>
-        </div>
-
-        <!-- Filter buttons -->
-        <div class="filter-bar" id="filterBar">
-            <button class="filter-btn active" data-filter="all">
-                All Projects
-            </button>
-            <button class="filter-btn" data-filter="health">
-                🏥 Health
-            </button>
-            <button class="filter-btn" data-filter="finance">
-                💰 Finance
-            </button>
-            <button class="filter-btn" data-filter="ai">
-                🤖 AI Tools
-            </button>
-            <button class="filter-btn" data-filter="web">
-                🌐 Web
-            </button>
-        </div>
-
-        <!-- Results count -->
-        <div class="filter-results" id="filterResults">
-            Showing <span id="projectCount">3</span> projects
-        </div>
-
-            <!-- Project 1 -->
-            <div class="project-card" 
-                        data-category="health"
-                        data-modal="true"
-                        data-title="Kenya Maternal Health Analysis"
-                        data-tag="🏥 Public Health"
-                        data-description="A five-part data analysis series examining maternal and child health indicators across all 47 Kenyan counties using KDHS 2022 data. The project reveals a consistent pattern — Mandera, Wajir and Garissa underperform across every single maternal health indicator, pointing to a systemic crisis rather than isolated challenges."
-                        data-what-i-learned="Composite indexing, normalization methodology, data cleaning with encoding issues, Matplotlib advanced styling, Streamlit deployment, GitHub portfolio building"
-                        data-impact="Featured on LinkedIn generating engagement from KDHS survey staff, health professionals and NGO workers. Led to direct work inquiries and consulting opportunities."
-                        data-live="https://kenya-maternal-health-anc-analysis-oasrbxen82vgwacmq4vbny.streamlit.app/"
-                        data-github="https://github.com/FelixBeruTheAnalyst/kenya-maternal-health-anc-analysis"
-                        data-tech="Python, Pandas, Matplotlib, Plotly, Streamlit, KDHS 2022">
-                <div class="project-info">
-                    <div class="project-tag">🏥 Public Health</div>
-                    <h3>Kenya Maternal Health Analysis</h3>
-                    <p class="project-desc">
-                        A five-part data analysis series examining maternal and child
-                        health indicators across all 47 Kenyan counties using KDHS 2022
-                        data. Covers ANC coverage, under-5 mortality, ANC quality,
-                        facility delivery and a composite county health scorecard.
-                    </p>
-                    <div class="project-highlights">
-                        <div class="highlight-item">
-                            <span class="highlight-number">47</span>
-                            <span class="highlight-label">Counties Analyzed</span>
-                        </div>
-                        <div class="highlight-item">
-                            <span class="highlight-number">5</span>
-                            <span class="highlight-label">Projects in Series</span>
-                        </div>
-                        <div class="highlight-item">
-                            <span class="highlight-number">6</span>
-                            <span class="highlight-label">Health Indicators</span>
-                        </div>
-                    </div>
-                    <div class="project-tech">
-                        <span class="tech-tag">Python</span>
-                        <span class="tech-tag">Pandas</span>
-                        <span class="tech-tag">Matplotlib</span>
-                        <span class="tech-tag">Plotly</span>
-                        <span class="tech-tag">Streamlit</span>
-                        <span class="tech-tag">KDHS 2022</span>
-                    </div>
-                    <div class="project-links">
-                        <a href="https://kenya-maternal-health-anc-analysis-oasrbxen82vgwacmq4vbny.streamlit.app/"
-                           target="_blank" class="btn btn-primary">
-                            🌐 Live Dashboard
-                        </a>
-                        <a href="https://github.com/FelixBeruTheAnalyst/kenya-maternal-health-anc-analysis"
-                           target="_blank" class="btn btn-outline">
-                            💻 GitHub
-                        </a>
-                    </div>
-                </div>
-                <div class="project-visual health-visual">
-                    <div class="visual-header">Kenya Maternal Health Index</div>
-                    <div class="visual-bars">
-                        <div class="visual-bar-row">
-                            <span class="bar-label">Nairobi</span>
-                            <div class="bar-track">
-                                <div class="bar-fill green" style="width:95%"></div>
-                            </div>
-                            <span class="bar-value">95.0</span>
-                        </div>
-                        <div class="visual-bar-row">
-                            <span class="bar-label">Nyeri</span>
-                            <div class="bar-track">
-                                <div class="bar-fill green" style="width:88%"></div>
-                            </div>
-                            <span class="bar-value">88.2</span>
-                        </div>
-                        <div class="visual-bar-row">
-                            <span class="bar-label">Nakuru</span>
-                            <div class="bar-track">
-                                <div class="bar-fill blue" style="width:72%"></div>
-                            </div>
-                            <span class="bar-value">72.1</span>
-                        </div>
-                        <div class="visual-bar-row">
-                            <span class="bar-label">Garissa</span>
-                            <div class="bar-track">
-                                <div class="bar-fill orange" style="width:38%"></div>
-                            </div>
-                            <span class="bar-value">38.4</span>
-                        </div>
-                        <div class="visual-bar-row">
-                            <span class="bar-label">Wajir</span>
-                            <div class="bar-track">
-                                <div class="bar-fill red" style="width:22%"></div>
-                            </div>
-                            <span class="bar-value">21.6</span>
-                        </div>
-                    </div>
-                    <div class="visual-caption">KCMHI Composite Score by County</div>
-                </div>
-            </div>
-
-            <!-- Project 2 -->
-            <div class="project-card reverse"
-                    data-category="finance"
-                    data-modal="true"
-                    data-title="Kenya CPI & Inflation Analysis"
-                    data-tag="💰 Financial Analytics"
-                    data-description="Comprehensive financial analysis of Kenya's Consumer Price Index for March 2025 to March 2026. The headline finding — food prices alone account for 62.6% of Kenya's total inflation despite being just one of 13 expenditure divisions. Core inflation remains stable at 2.1% confirming the crisis is food and energy driven not structural."
-                    data-what-i-learned="Weighted contribution analysis, financial data interpretation, Power BI dashboard building, diverging bar charts, multi-panel layouts"
-                    data-impact="Directly informed job applications to Solar Panda and IFRC — used as portfolio evidence of financial analytics capability. LinkedIn post generated strong engagement from finance professionals."
-                    data-live="https://kenya-cpi-inflation-analysis-l28f5kfd6qypapa6jrkazq.streamlit.app/"
-                    data-github="https://github.com/FelixBeruTheAnalyst/kenya-cpi-inflation-analysis"
-                    data-tech="Python, Matplotlib, Plotly, Power BI, Streamlit, KNBS Data">
-                <div class="project-info">
-                    <div class="project-tag">💰 Financial Analytics</div>
-                    <h3>Kenya CPI & Inflation Analysis</h3>
-                    <p class="project-desc">
-                        Comprehensive financial analysis of Kenya's Consumer Price Index
-                        for March 2025 to March 2026. Reveals that food prices alone
-                        account for 62.6% of Kenya's total inflation with an 8.7
-                        percentage point gap between core and non-core inflation.
-                    </p>
-                    <div class="project-highlights">
-                        <div class="highlight-item">
-                            <span class="highlight-number">13</span>
-                            <span class="highlight-label">COICOP Divisions</span>
-                        </div>
-                        <div class="highlight-item">
-                            <span class="highlight-number">17</span>
-                            <span class="highlight-label">Commodities Tracked</span>
-                        </div>
-                        <div class="highlight-item">
-                            <span class="highlight-number">62.6%</span>
-                            <span class="highlight-label">Food Inflation Share</span>
-                        </div>
-                    </div>
-                    <div class="project-tech">
-                        <span class="tech-tag">Python</span>
-                        <span class="tech-tag">Matplotlib</span>
-                        <span class="tech-tag">Plotly</span>
-                        <span class="tech-tag">Power BI</span>
-                        <span class="tech-tag">Streamlit</span>
-                        <span class="tech-tag">KNBS Data</span>
-                    </div>
-                    <div class="project-links">
-                        <a href="https://kenya-cpi-inflation-analysis-l28f5kfd6qypapa6jrkazq.streamlit.app/"
-                           target="_blank" class="btn btn-primary">
-                            🌐 Live Dashboard
-                        </a>
-                        <a href="https://github.com/FelixBeruTheAnalyst/kenya-cpi-inflation-analysis"
-                           target="_blank" class="btn btn-outline">
-                            💻 GitHub
-                        </a>
-                    </div>
-                </div>
-                <div class="project-visual finance-visual">
-                    <div class="visual-header">Inflation by Division — March 2026</div>
-                    <div class="visual-bars">
-                        <div class="visual-bar-row">
-                            <span class="bar-label">Food</span>
-                            <div class="bar-track">
-                                <div class="bar-fill red" style="width:77%"></div>
-                            </div>
-                            <span class="bar-value">7.7%</span>
-                        </div>
-                        <div class="visual-bar-row">
-                            <span class="bar-label">Transport</span>
-                            <div class="bar-track">
-                                <div class="bar-fill orange" style="width:38%"></div>
-                            </div>
-                            <span class="bar-value">3.8%</span>
-                        </div>
-                        <div class="visual-bar-row">
-                            <span class="bar-label">Education</span>
-                            <div class="bar-track">
-                                <div class="bar-fill orange" style="width:33%"></div>
-                            </div>
-                            <span class="bar-value">3.3%</span>
-                        </div>
-                        <div class="visual-bar-row">
-                            <span class="bar-label">Housing</span>
-                            <div class="bar-track">
-                                <div class="bar-fill blue" style="width:20%"></div>
-                            </div>
-                            <span class="bar-value">2.0%</span>
-                        </div>
-                        <div class="visual-bar-row">
-                            <span class="bar-label">Info & Comms</span>
-                            <div class="bar-track">
-                                <div class="bar-fill green" style="width:5%"></div>
-                            </div>
-                            <span class="bar-value">0.5%</span>
-                        </div>
-                    </div>
-                    <div class="visual-caption">Annual Inflation Rate (%)</div>
-                </div>
-            </div>
-
-            <!-- Project 3 -->
-                <div class="project-card"
-                        data-category="ai web"
-                        data-modal="true"
-                        data-title="BeruAnalytics Platform"
-                        data-tag="🤖 AI Product"
-                        data-description="A full AI-powered data analytics platform built with Python, Streamlit and Groq LLaMA. Upload any CSV or Excel file and get interactive dashboards, AI-generated Word and PDF reports, natural language data assistant and smart data explorer. Includes a professional landing page built in HTML, CSS and JavaScript."
-                        data-what-i-learned="Groq API integration, ReportLab PDF generation, python-docx Word generation, Streamlit session state, HTML/CSS/JS landing page, GitHub Pages deployment"
-                        data-impact="First full product launch. Generated consulting inquiry from Donnelly Mwachi within days of launch. Active LinkedIn engagement and growing user base."
-                        data-live="https://beruanalytics-cvsdhsrrgd3hxsfc2najgq.streamlit.app/"
-                        data-github="https://github.com/FelixBeruTheAnalyst/BeruAnalytics"
-                        data-tech="Python, Streamlit, Plotly, Groq LLaMA, ReportLab, python-docx, HTML, CSS, JavaScript">
-                     <div class="project-info">
-                     <div class="project-tag">🤖 AI Product</div>
-                    <h3>BeruAnalytics Platform</h3>
-                    <p class="project-desc">
-                        A full AI-powered data analytics platform built with Python,
-                        Streamlit and Groq LLaMA. Upload any CSV or Excel file and get
-                        interactive dashboards, AI-generated Word and PDF reports,
-                        natural language data assistant and smart data explorer.
-                    </p>
-                    <div class="project-highlights">
-                        <div class="highlight-item">
-                            <span class="highlight-number">6</span>
-                            <span class="highlight-label">App Pages</span>
-                        </div>
-                        <div class="highlight-item">
-                            <span class="highlight-number">2</span>
-                            <span class="highlight-label">Report Formats</span>
-                        </div>
-                        <div class="highlight-item">
-                            <span class="highlight-number">AI</span>
-                            <span class="highlight-label">Powered</span>
-                        </div>
-                    </div>
-                    <div class="project-tech">
-                        <span class="tech-tag">Python</span>
-                        <span class="tech-tag">Streamlit</span>
-                        <span class="tech-tag">Plotly</span>
-                        <span class="tech-tag">Groq LLaMA</span>
-                        <span class="tech-tag">ReportLab</span>
-                        <span class="tech-tag">python-docx</span>
-                    </div>
-                    <div class="project-links">
-                        <a href="https://beruanalytics-cvsdhsrrgd3hxsfc2najgq.streamlit.app/"
-                           target="_blank" class="btn btn-primary">
-                            🌐 Live App
-                        </a>
-                        <a href="https://github.com/FelixBeruTheAnalyst/BeruAnalytics"
-                           target="_blank" class="btn btn-outline">
-                            💻 GitHub
-                        </a>
-                    </div>
-                </div>
-                <div class="project-visual product-visual">
-                    <div class="visual-header">BeruAnalytics Features</div>
-                    <div class="feature-list">
-                        <div class="feature-list-item">
-                            <span class="feature-list-icon">📊</span>
-                            <div>
-                                <div class="feature-list-title">Interactive Dashboard</div>
-                                <div class="feature-list-desc">6 chart types with filters</div>
-                            </div>
-                        </div>
-                        <div class="feature-list-item">
-                            <span class="feature-list-icon">🤖</span>
-                            <div>
-                                <div class="feature-list-title">AI Report Generator</div>
-                                <div class="feature-list-desc">Word & PDF in minutes</div>
-                            </div>
-                        </div>
-                        <div class="feature-list-item">
-                            <span class="feature-list-icon">💬</span>
-                            <div>
-                                <div class="feature-list-title">AI Data Assistant</div>
-                                <div class="feature-list-desc">Plain English questions</div>
-                            </div>
-                        </div>
-                        <div class="feature-list-item">
-                            <span class="feature-list-icon">📋</span>
-                            <div>
-                                <div class="feature-list-title">Data Explorer</div>
-                                <div class="feature-list-desc">Search, filter, export</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- ── EXPERIENCE ── -->
-    <section class="experience-section">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">Experience</span>
-                <h2>Professional Background</h2>
-                <p>Where I've applied my skills</p>
-            </div>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-content">
-                        <div class="timeline-date">Nov 2022 — Sep 2025</div>
-                        <h3>Executive & Data Assistant</h3>
-                        <div class="timeline-org">HOPE worldwide Kenya · Nairobi</div>
-                        <p>Built and maintained Power BI dashboards consumed by senior
-                        leadership and donor partners. Supported M&E indicator tracking,
-                        donor reporting and data quality audits across 5+ departments.
-                        Reduced manual reporting time by 40%.</p>
-                        <div class="timeline-tags">
-                            <span class="tech-tag">Power BI</span>
-                            <span class="tech-tag">M&E</span>
-                            <span class="tech-tag">Excel</span>
-                            <span class="tech-tag">KHIS2</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-content">
-                        <div class="timeline-date">Mar 2021 — Dec 2021</div>
-                        <h3>Office & Data Support Assistant</h3>
-                        <div class="timeline-org">LVCT DREAMS Project · Nairobi</div>
-                        <p>Supported data collection and reporting for an HIV health
-                        intervention programme. Prepared programme performance reports
-                        and maintained audit-ready documentation systems.</p>
-                        <div class="timeline-tags">
-                            <span class="tech-tag">Health Data</span>
-                            <span class="tech-tag">Reporting</span>
-                            <span class="tech-tag">Excel</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-content">
-                        <div class="timeline-date">2024 — 2025</div>
-                        <h3>Diploma in Data Management & Analytics</h3>
-                        <div class="timeline-org">KCA University · Nairobi</div>
-                        <p>Completed diploma in Data Management and Analytics.
-                        Complemented by Executive Data Support & M&E certification
-                        from the University of Nairobi.</p>
-                        <div class="timeline-tags">
-                            <span class="tech-tag">Data Management</span>
-                            <span class="tech-tag">Analytics</span>
-                            <span class="tech-tag">M&E</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── CTA ── -->
-    <section class="cta">
-        <div class="container">
-            <h2>Let's Work Together</h2>
-            <p>Available for data analytics projects, consulting and training</p>
-            <div class="cta-actions">
-                <a href="mailto:berufelix42@gmail.com?subject=Data Analytics Enquiry"
-                   class="btn btn-white btn-large">
-                    📧 Get In Touch
-                </a>
-                <a href="https://beruanalytics-cvsdhsrrgd3hxsfc2najgq.streamlit.app/"
-                   target="_blank" class="btn btn-ghost-white btn-large">
-                    🚀 Try BeruAnalytics
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── FOOTER ── -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <div class="nav-brand">
-                        <span class="brand-icon">📊</span>
-                        <span class="brand-name" style="color:white;">BeruAnalytics</span>
-                    </div>
-                    <p>AI-powered data analytics platform.
-                    Upload your data, get instant insights.</p>
-                    <p style="margin-top:8px; font-size:13px;">
-                        Built by Felix Beru Tsinzole<br>
-                        Nairobi, Kenya 🇰🇪
-                    </p>
-                </div>
-                <div class="footer-links">
-                    <h4>Product</h4>
-                    <ul>
-                        <li><a href="index.html#features">Features</a></li>
-                        <li><a href="index.html#pricing">Pricing</a></li>
-                        <li><a href="index.html#how-it-works">How It Works</a></li>
-                        <li><a href="https://beruanalytics-cvsdhsrrgd3hxsfc2najgq.streamlit.app/" target="_blank">Launch App</a></li>
-                    </ul>
-                </div>
-                <div class="footer-links">
-                    <h4>Portfolio</h4>
-                    <ul>
-                        <li><a href="https://github.com/FelixBeruTheAnalyst" target="_blank">GitHub</a></li>
-                        <li><a href="https://kenya-maternal-health-anc-analysis-oasrbxen82vgwacmq4vbny.streamlit.app/" target="_blank">Health Dashboard</a></li>
-                        <li><a href="https://kenya-cpi-inflation-analysis-l28f5kfd6qypapa6jrkazq.streamlit.app/" target="_blank">CPI Dashboard</a></li>
-                        <li><a href="http://www.linkedin.com/in/felix-beru-04b905280" target="_blank">LinkedIn</a></li>
-                    </ul>
-                </div>
-                <div class="footer-links">
-                    <h4>Contact</h4>
-                    <ul>
-                        <li><a href="mailto:berufelix42@gmail.com">berufelix42@gmail.com</a></li>
-                        <li><a href="tel:+254797971074">079-797-1074</a></li>
-                        <li><a href="portfolio.html">Portfolio</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>© 2026 BeruAnalytics. Built by Felix Beru Tsinzole. Nairobi, Kenya.</p>
-                <p>Powered by AI | Data Privacy Committed</p>
-            </div>
-        </div>
-    </footer>
-
-    <script src="script.js"></script>
-</body>
-
-<!-- ── PROJECT MODAL ── -->
-<div class="modal-overlay" id="modalOverlay">
-    <div class="modal" id="projectModal">
-        <button class="modal-close" id="modalClose">✕</button>
-        <div class="modal-content" id="modalContent">
-            <!-- Content injected by JavaScript -->
-        </div>
+      <a class="nav-logo" href="#hero">FB<span style="color:var(--muted)">.</span></a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
     </div>
-</div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="container" style="position:relative; width:100%;">
+      <div class="hero-tag">Available for opportunities</div>
+      <h1>
+        <span class="glitch" data-text="Felix">Felix</span><br/>
+        <span class="highlight">Beru</span><br/>
+        <span style="font-size:0.55em; color:var(--muted); font-weight:400; letter-spacing:0.01em;">Data <span class="accent-word">Analyst</span></span>
+      </h1>
+      <p class="hero-desc">
+        Turning raw data into clear decisions. I build dashboards, models, and stories that help teams understand what's happening and what to do next.<span class="blink" style="color:var(--accent)">_</span>
+      </p>
+      <div class="hero-cta">
+        <a href="#projects" class="btn btn-primary">View Work</a>
+        <a href="#contact" class="btn btn-outline">Get In Touch</a>
+      </div>
+
+      <!-- floating stats -->
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">50+</div>
+          <div class="stat-label">Datasets Analysed</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">12+</div>
+          <div class="stat-label">Projects Delivered</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">3+</div>
+          <div class="stat-label">Years Experience</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container">
+      <div class="about-visual fade-in">
+        <div class="about-img-frame">
+          <div class="about-corner tl"></div>
+          <div class="about-corner br"></div>
+        </div>
+        <div class="about-badge">Data Analyst</div>
+      </div>
+      <div class="about-text fade-in">
+        <div class="section-header">
+          <span class="section-num">01 — About</span>
+          <h2>The story behind the numbers</h2>
+        </div>
+        <p>
+          Hi, I'm <strong>Felix Beru</strong>  a data analyst with a passion for transforming complex datasets into clear, actionable insights that drive real business decisions.
+        </p>
+        <p>
+          I work at the intersection of <strong>data engineering, analysis, and storytelling</strong>. Whether it's building interactive dashboards, conducting statistical analysis, or presenting findings to stakeholders, I focus on making data accessible and meaningful.
+        </p>
+        <p>
+          I thrive in fast-paced environments where curiosity is rewarded, hypotheses are tested, and decisions are backed by evidence not gut feeling.
+        </p>
+        <div class="tool-chips">
+          <span class="chip">Excel</span>
+          <span class="chip">Python</span>
+          <span class="chip">SQL</span>
+          <span class="chip">Power BI</span>
+          <span class="chip">BigQuery</span>
+          <span class="chip">Pandas</span>
+          <span class="chip">NumPy</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" style="background:var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-num">02 — Projects</span>
+        <h2>Selected work</h2>
+      </div>
+      <div class="projects-grid fade-in">
+        <div class="project-card">
+          <span class="project-num">Project / 01</span>
+          <h3>BeruAnalytics Platform</h3>
+          <p>An AI-powered analytics platform for CSV and Excel uploads, interactive dashboards, natural language data exploration, and automated Word/PDF reporting.</p>
+          <div class="project-tags">
+            <span class="tag">Python</span>
+            <span class="tag">Streamlit</span>
+            <span class="tag">Groq LLaMA</span>
+          </div>
+          <div class="project-actions">
+            <a href="https://beruanalytics-mdf3ezyrxaaq4fpmrupz28.streamlit.app/" target="_blank" rel="noopener" class="project-link">Live app</a>
+            <a href="https://github.com/FelixBeruTheAnalyst/BeruAnalytics" target="_blank" rel="noopener" class="project-link">GitHub</a>
+          </div>
+        </div>
+        <div class="project-card">
+          <span class="project-num">Project / 02</span>
+          <h3>Kenya Maternal Health Analysis</h3>
+          <p>A county-level public health analysis using KDHS 2022 data to reveal maternal care gaps across ANC visits, facility delivery, skilled birth attendance, and equity indicators.</p>
+          <div class="project-tags">
+            <span class="tag">Python</span>
+            <span class="tag">Plotly</span>
+            <span class="tag">Streamlit</span>
+          </div>
+          <div class="project-actions">
+            <a href="https://kenya-maternal-health-anc-analysis-oasrbxen82vgwacmq4vbny.streamlit.app/" target="_blank" rel="noopener" class="project-link">Live dashboard</a>
+            <a href="https://github.com/FelixBeruTheAnalyst/kenya-maternal-health-anc-analysis" target="_blank" rel="noopener" class="project-link">GitHub</a>
+          </div>
+        </div>
+        <div class="project-card">
+          <span class="project-num">Project / 03</span>
+          <h3>Kenya CPI & Inflation Analysis</h3>
+          <p>A financial analytics dashboard explaining Kenya's inflation movement, including CPI trends, food price pressure, division-level contribution, and policy-ready visuals.</p>
+          <div class="project-tags">
+            <span class="tag">Python</span>
+            <span class="tag">Power BI</span>
+            <span class="tag">KNBS Data</span>
+          </div>
+          <div class="project-actions">
+            <a href="https://kenya-cpi-inflation-analysis-l28f5kfd6qypapa6jrkazq.streamlit.app/" target="_blank" rel="noopener" class="project-link">Live dashboard</a>
+            <a href="https://github.com/FelixBeruTheAnalyst/kenya-cpi-inflation-analysis" target="_blank" rel="noopener" class="project-link">GitHub</a>
+          </div>
+        </div>
+        <div class="project-card">
+          <span class="project-num">Project / 04</span>
+          <h3>BeruAnalytics Website</h3>
+          <p>A responsive product website for the BeruAnalytics app, built as a static HTML, CSS, and JavaScript experience and deployed with GitHub Pages.</p>
+          <div class="project-tags">
+            <span class="tag">HTML</span>
+            <span class="tag">CSS</span>
+            <span class="tag">JavaScript</span>
+          </div>
+          <div class="project-actions">
+            <a href="https://felixberutheanalyst.github.io/FelixBeruTheAnalyst/" target="_blank" rel="noopener" class="project-link">Live site</a>
+            <a href="https://github.com/FelixBeruTheAnalyst/FelixBeruTheAnalyst" target="_blank" rel="noopener" class="project-link">GitHub</a>
+          </div>
+        </div>
+        <div class="project-card">
+          <span class="project-num">Project / 05</span>
+          <h3>GitHub Project Hub</h3>
+          <p>A central home for analytics notebooks, dashboards, Streamlit apps, and deployment work across public health, finance, and AI-assisted data storytelling.</p>
+          <div class="project-tags">
+            <span class="tag">GitHub</span>
+            <span class="tag">Analytics</span>
+            <span class="tag">Portfolio</span>
+          </div>
+          <div class="project-actions">
+            <a href="https://github.com/FelixBeruTheAnalyst" target="_blank" rel="noopener" class="project-link">View profile</a>
+          </div>
+        </div>
+        <div class="project-card">
+          <span class="project-num">Project / 06</span>
+          <h3>Professional Portfolio</h3>
+          <p>This portfolio site, designed to present analytics work clearly with fast navigation, live project links, and direct contact channels for opportunities and collaborations.</p>
+          <div class="project-tags">
+            <span class="tag">Portfolio</span>
+            <span class="tag">HTML</span>
+            <span class="tag">GitHub Pages</span>
+          </div>
+          <div class="project-actions">
+            <a href="https://github.com/FelixBeruTheAnalyst/My-portfolio" target="_blank" rel="noopener" class="project-link">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="container">
+      <div class="section-header fade-in">
+        <span class="section-num">03 — Skills</span>
+        <h2>Technical toolkit</h2>
+      </div>
+      <div class="skills-layout">
+        <div class="skills-categories fade-in">
+          <div class="skill-group">
+            <h4>Languages & Querying</h4>
+            <div class="skill-bars">
+              <div class="skill-bar-item">
+                <div class="skill-bar-label"><span>SQL</span><span>95%</span></div>
+                <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:95%"></div></div>
+              </div>
+              <div class="skill-bar-item">
+                <div class="skill-bar-label"><span>Python</span><span>85%</span></div>
+                <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:85%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="skill-group">
+            <h4>Libraries & Data Wrangling</h4>
+            <div class="skill-bars">
+              <div class="skill-bar-item">
+                <div class="skill-bar-label"><span>Pandas</span><span>90%</span></div>
+                <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:90%"></div></div>
+              </div>
+              <div class="skill-bar-item">
+                <div class="skill-bar-label"><span>NumPy</span><span>85%</span></div>
+                <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:85%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="skill-group">
+            <h4>BI & Cloud</h4>
+            <div class="skill-bars">
+              <div class="skill-bar-item">
+                <div class="skill-bar-label"><span>Excel</span><span>95%</span></div>
+                <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:95%"></div></div>
+              </div>
+              <div class="skill-bar-item">
+                <div class="skill-bar-label"><span>Power BI</span><span>90%</span></div>
+                <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:90%"></div></div>
+              </div>
+              <div class="skill-bar-item">
+                <div class="skill-bar-label"><span>BigQuery</span><span>80%</span></div>
+                <div class="skill-bar-track"><div class="skill-bar-fill" style="--w:80%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="soft-skills fade-in">
+          <div class="soft-item">
+            <div class="soft-icon">📊</div>
+            <div>
+              <h5>Statistical Analysis</h5>
+              <p>Hypothesis testing, regression, A/B testing, time-series forecasting</p>
+            </div>
+          </div>
+          <div class="soft-item">
+            <div class="soft-icon">🔍</div>
+            <div>
+              <h5>Exploratory Data Analysis</h5>
+              <p>Data cleaning, feature engineering, pattern discovery, outlier detection</p>
+            </div>
+          </div>
+          <div class="soft-item">
+            <div class="soft-icon">📐</div>
+            <div>
+              <h5>Data Storytelling</h5>
+              <p>Translating technical findings into clear narratives for non-technical stakeholders</p>
+            </div>
+          </div>
+          <div class="soft-item">
+            <div class="soft-icon">⚙️</div>
+            <div>
+              <h5>Workflow Automation</h5>
+              <p>Automating pipelines, reports, and repetitive data tasks with Python and SQL</p>
+            </div>
+          </div>
+          <div class="soft-item">
+            <div class="soft-icon">🤝</div>
+            <div>
+              <h5>Stakeholder Communication</h5>
+              <p>Presenting insights, managing expectations, aligning data work with business goals</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="container">
+      <div class="contact-grid fade-in">
+        <div class="contact-left">
+          <span class="section-num">04 — Contact</span>
+          <h2>Let's work<br/>together</h2>
+          <p>Whether you have a project in mind, a dataset to make sense of, or just want to connect my inbox is open.</p>
+          <div class="contact-channels">
+            <a href="mailto:berufelix42@gmail.com" class="contact-channel">
+              <span class="ch-icon">✉</span>
+              <div>
+                <div class="ch-label">Email</div>
+                <div class="ch-value">berufelix42@gmail.com</div>
+              </div>
+            </a>
+            <a href="https://www.linkedin.com/in/felix-beru-04b905280" target="_blank" rel="noopener" class="contact-channel">
+              <span class="ch-icon">in</span>
+              <div>
+                <div class="ch-label">LinkedIn</div>
+                <div class="ch-value">linkedin.com/in/felix-beru-04b905280</div>
+              </div>
+            </a>
+            <a href="https://github.com/FelixBeruTheAnalyst" target="_blank" rel="noopener" class="contact-channel">
+              <span class="ch-icon">⌥</span>
+              <div>
+                <div class="ch-label">GitHub</div>
+                <div class="ch-value">github.com/FelixBeruTheAnalyst</div>
+              </div>
+            </a>
+          </div>
+        </div>
+        <div class="contact-form fade-in">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" placeholder="Jane Doe" />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="jane@company.com" />
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea placeholder="Tell me about your project or inquiry..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="window.location.href='mailto:berufelix42@gmail.com?subject=Portfolio enquiry'">Send Message</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-copy">© 2025 <span>Felix Beru</span> — Data Analyst</div>
+      <div class="footer-socials">
+        <a href="https://www.linkedin.com/in/felix-beru-04b905280" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/FelixBeruTheAnalyst" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:berufelix42@gmail.com">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animCursor() {
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animCursor);
+    }
+    animCursor();
+
+    // Cursor hover effect
+    document.querySelectorAll('a, button, .project-card, .soft-item').forEach(el => {
+      el.addEventListener('mouseenter', () => { ring.style.transform = 'translate(-50%,-50%) scale(1.6)'; ring.style.borderColor = 'var(--accent2)'; });
+      el.addEventListener('mouseleave', () => { ring.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.borderColor = 'rgba(0,229,255,0.4)'; });
+    });
+
+    // Intersection Observer for fade-in
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 120);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // Skill bar animation
+    const barObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.skill-bar-fill').forEach(bar => bar.classList.add('animate'));
+        }
+      });
+    }, { threshold: 0.3 });
+    document.querySelectorAll('#skills').forEach(el => barObserver.observe(el));
+  </script>
+</body>
 </html>
