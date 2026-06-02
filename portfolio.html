@@ -141,6 +141,33 @@
       z-index: 1;
       opacity: 0.8;
     }
+    .hero-3d {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.78;
+    }
+    .hero-3d::before {
+      content: '';
+      position: absolute;
+      right: clamp(-8rem, -6vw, -2rem);
+      top: 18%;
+      width: min(42vw, 520px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(0,229,255,0.18), transparent 56%),
+        radial-gradient(circle at 30% 30%, rgba(127,255,107,0.12), transparent 42%);
+      filter: blur(2px);
+    }
+    #insightGlobe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
     .data-stream span {
       position: absolute;
       left: var(--x);
@@ -488,6 +515,7 @@
     @media (max-width: 860px) {
       #about .container, .skills-layout, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
       .hero-stats { display: none; }
+      .hero-3d { opacity: 0.42; }
       h1 { font-size: clamp(2.5rem, 12vw, 4rem); }
     }
     @media (max-width: 560px) {
@@ -568,6 +596,9 @@
 
   <!-- HERO -->
   <section id="hero">
+    <div class="hero-3d" aria-hidden="true">
+      <canvas id="insightGlobe"></canvas>
+    </div>
     <div class="data-stream" aria-hidden="true">
       <span style="--x:8%; --h:22vh; --d:8.8s; --delay:-2s"></span>
       <span style="--x:18%; --h:28vh; --d:11s; --delay:-6s"></span>
@@ -966,6 +997,137 @@
       });
     }, { threshold: 0.3 });
     document.querySelectorAll('#skills').forEach(el => barObserver.observe(el));
+  </script>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+    const canvas = document.getElementById('insightGlobe');
+    const hero = document.getElementById('hero');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (canvas && hero) {
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+      camera.position.set(0, 0, 7.2);
+
+      const globe = new THREE.Group();
+      scene.add(globe);
+
+      const pointCount = 520;
+      const positions = new Float32Array(pointCount * 3);
+      const colors = new Float32Array(pointCount * 3);
+      const colorA = new THREE.Color('#00e5ff');
+      const colorB = new THREE.Color('#7fff6b');
+
+      for (let i = 0; i < pointCount; i += 1) {
+        const phi = Math.acos(1 - 2 * (i + 0.5) / pointCount);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+        const radius = 1.9 + Math.sin(i * 0.27) * 0.05;
+        const x = Math.cos(theta) * Math.sin(phi) * radius;
+        const y = Math.sin(theta) * Math.sin(phi) * radius;
+        const z = Math.cos(phi) * radius;
+        positions.set([x, y, z], i * 3);
+
+        const mixed = colorA.clone().lerp(colorB, (y / radius + 1) / 2);
+        colors.set([mixed.r, mixed.g, mixed.b], i * 3);
+      }
+
+      const pointsGeometry = new THREE.BufferGeometry();
+      pointsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      pointsGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const points = new THREE.Points(
+        pointsGeometry,
+        new THREE.PointsMaterial({
+          size: 0.035,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.86,
+          depthWrite: false
+        })
+      );
+      globe.add(points);
+
+      const ringMaterial = new THREE.LineBasicMaterial({
+        color: 0x00e5ff,
+        transparent: true,
+        opacity: 0.22
+      });
+
+      [0, Math.PI / 3, -Math.PI / 3].forEach((rotation, index) => {
+        const curve = new THREE.EllipseCurve(0, 0, 2.18 + index * 0.08, 2.18 + index * 0.08);
+        const ringPoints = curve.getPoints(160).map(point => new THREE.Vector3(point.x, point.y, 0));
+        const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ringPoints), ringMaterial);
+        ring.rotation.set(rotation, rotation * 0.45, index * 0.7);
+        globe.add(ring);
+      });
+
+      const nodeGeometry = new THREE.SphereGeometry(0.055, 16, 16);
+      const nodeMaterial = new THREE.MeshBasicMaterial({ color: 0x7fff6b });
+      const nodes = Array.from({ length: 9 }, (_, i) => {
+        const node = new THREE.Mesh(nodeGeometry, nodeMaterial);
+        node.userData = {
+          speed: 0.35 + i * 0.035,
+          angle: i * 0.72,
+          tilt: (i % 3 - 1) * 0.55
+        };
+        scene.add(node);
+        return node;
+      });
+
+      const resize = () => {
+        const { width, height } = hero.getBoundingClientRect();
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        globe.position.x = width > 860 ? 1.85 : 0.9;
+        globe.position.y = width > 860 ? -0.1 : -0.45;
+        globe.scale.setScalar(width > 860 ? 1 : 0.78);
+      };
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      let frame = 0;
+      const animate = () => {
+        frame = requestAnimationFrame(animate);
+        const time = performance.now() * 0.001;
+
+        globe.rotation.y = time * (reducedMotion ? 0.04 : 0.12);
+        globe.rotation.x = Math.sin(time * 0.35) * 0.08;
+
+        nodes.forEach((node) => {
+          const angle = time * node.userData.speed + node.userData.angle;
+          const radius = 2.45;
+          node.position.set(
+            globe.position.x + Math.cos(angle) * radius,
+            globe.position.y + Math.sin(angle + node.userData.tilt) * 0.9,
+            Math.sin(angle) * radius * 0.45
+          );
+        });
+
+        renderer.render(scene, camera);
+      };
+
+      animate();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        } else if (!frame) {
+          animate();
+        }
+      });
+    }
   </script>
 </body>
 </html>
